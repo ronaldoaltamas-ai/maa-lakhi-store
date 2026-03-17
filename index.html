@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maa Lakhi Store</title>
+
+<style>
+body { margin:0; font-family:Arial; background:#f8f8f8; }
+
+header {
+    background:#0f9d58;
+    color:white;
+    text-align:center;
+    padding:15px;
+}
+
+/* SEARCH */
+.search-box { padding:10px; background:white; }
+.search-box input {
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+/* CATEGORY */
+.categories {
+    display:flex;
+    overflow-x:auto;
+    gap:10px;
+    padding:10px;
+}
+.categories button {
+    border:none;
+    padding:8px 12px;
+    border-radius:20px;
+    background:#e0f2f1;
+    cursor:pointer;
+}
+
+/* PRODUCTS */
+.products {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    padding:10px;
+}
+
+.card {
+    background:white;
+    padding:10px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.card img {
+    height:90px;
+    object-fit:contain;
+}
+
+.card button {
+    background:#0f9d58;
+    color:white;
+    border:none;
+    padding:6px;
+    width:100%;
+    border-radius:5px;
+}
+
+/* CART PANEL */
+#cart {
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:white;
+    padding:10px;
+    box-shadow:0 -2px 5px rgba(0,0,0,0.2);
+}
+
+#cartList {
+    max-height:100px;
+    overflow:auto;
+    font-size:14px;
+}
+
+button.pay {
+    background:#ff9800;
+    margin-top:5px;
+}
+
+button.whatsapp {
+    background:#25D366;
+    margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Maa Lakhi Store</h2>
+<p>Your Daily Needs, Our Priority</p>
+</header>
+
+<div class="search-box">
+<input type="text" placeholder="Search products..." onkeyup="searchProduct(this.value)">
+</div>
+
+<div class="categories">
+<button onclick="filter('all')">All</button>
+<button onclick="filter('grocery')">Groceries</button>
+<button onclick="filter('snacks')">Snacks</button>
+<button onclick="filter('house')">Household</button>
+<button onclick="filter('care')">Care</button>
+</div>
+
+<div class="products" id="productList"></div>
+
+<!-- CART -->
+<div id="cart">
+<div id="cartList"></div>
+<p><b>Total: ₹<span id="total">0</span></b></p>
+
+<button class="whatsapp" onclick="orderWhatsApp()">Order on WhatsApp</button>
+<button class="pay" onclick="payUPI()">Pay via UPI</button>
+</div>
+
+<script>
+
+let products = [
+{name:"Aashirvaad Atta", price:45, cat:"grocery", img:"https://m.media-amazon.com/images/I/81lq3Qy1mXL.jpg"},
+{name:"Tata Salt", price:20, cat:"grocery", img:"https://m.media-amazon.com/images/I/71R7q6C0G1L.jpg"},
+{name:"Fortune Oil", price:140, cat:"grocery", img:"https://m.media-amazon.com/images/I/71h9cVj1SgL.jpg"},
+{name:"Maggi", price:14, cat:"snacks", img:"https://m.media-amazon.com/images/I/81lZKq4R2FL.jpg"},
+{name:"Parle-G", price:10, cat:"snacks", img:"https://m.media-amazon.com/images/I/81eR6S3G9JL.jpg"},
+{name:"Chips", price:20, cat:"snacks", img:"https://m.media-amazon.com/images/I/61x5yKX5kKL.jpg"},
+{name:"Surf Excel", price:60, cat:"house", img:"https://m.media-amazon.com/images/I/71K9CbNZPsL.jpg"},
+{name:"Vim Bar", price:25, cat:"house", img:"https://m.media-amazon.com/images/I/61v7e7KQO-L.jpg"},
+{name:"Lux Soap", price:35, cat:"care", img:"https://m.media-amazon.com/images/I/61xqYVQy5NL.jpg"},
+{name:"Sunsilk Shampoo", price:5, cat:"care", img:"https://m.media-amazon.com/images/I/61hF3G7pK1L.jpg"}
+];
+
+let cart = [];
+let total = 0;
+
+function displayProducts(list){
+let container = document.getElementById("productList");
+container.innerHTML = "";
+
+list.forEach(p=>{
+container.innerHTML += `
+<div class="card">
+<img src="${p.img}">
+<h4>${p.name}</h4>
+<p>₹${p.price}</p>
+<button onclick="addToCart('${p.name}',${p.price})">Add</button>
+</div>`;
+});
+}
+
+displayProducts(products);
+
+function addToCart(name, price){
+cart.push({name,price});
+total += price;
+updateCart();
+}
+
+function updateCart(){
+let list = document.getElementById("cartList");
+list.innerHTML = "";
+
+cart.forEach(item=>{
+list.innerHTML += item.name + " - ₹" + item.price + "<br>";
+});
+
+document.getElementById("total").innerText = total;
+}
+
+function filter(cat){
+if(cat=="all") displayProducts(products);
+else displayProducts(products.filter(p=>p.cat==cat));
+}
+
+function searchProduct(val){
+let filtered = products.filter(p=>p.name.toLowerCase().includes(val.toLowerCase()));
+displayProducts(filtered);
+}
+
+function orderWhatsApp(){
+let msg="Maa Lakhi Store Order%0A";
+cart.forEach(i=> msg += i.name + " ₹" + i.price + "%0A");
+msg += "Total ₹" + total;
+
+let phone="91XXXXXXXXXX"; // add your number
+window.open("https://wa.me/"+phone+"?text="+msg);
+}
+
+function payUPI(){
+let upi="upi://pay?pa=yourupi@upi&pn=MaaLakhiStore&am="+total;
+window.open(upi);
+}
+
+</script>
+
+</body>
+</html>
+
+
